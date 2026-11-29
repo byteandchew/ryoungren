@@ -1,0 +1,20 @@
+{
+  "note": "QQQ Dec 4 2026 puts, Interactive Brokers snapshot at the 27 Nov 2026 close (QQQ 650.62). Quotes go stale; refresh before use.",
+  "underlying": 650.62,
+  "puts": {
+    "600": {"bid": 1.46, "ask": 1.57, "delta": -0.082},
+    "605": {"bid": 1.77, "ask": 1.90, "delta": -0.099},
+    "610": {"bid": 2.20, "ask": 2.35, "delta": -0.120},
+    "615": {"bid": 2.74, "ask": 2.90, "delta": -0.144},
+    "618": {"bid": 3.12, "ask": 3.29, "delta": -0.162},
+    "620": {"bid": 3.40, "ask": 3.58, "delta": -0.175},
+    "622": {"bid": 3.71, "ask": 3.89, "delta": -0.188},
+    "624": {"bid": 4.04, "ask": 4.22, "delta": -0.202},
+    "625": {"bid": 4.21, "ask": 4.40, "delta": -0.210},
+    "626": {"bid": 4.40, "ask": 4.59, "delta": -0.218},
+    "628": {"bid": 4.78, "ask": 4.98, "delta": -0.234},
+    "630": {"bid": 5.20, "ask": 5.40, "delta": -0.251},
+    "632": {"bid": 5.65, "ask": 5.85, "delta": -0.269},
+    "635": {"bid": 6.38, "ask": 6.58, "delta": -0.298}
+  }
+}
