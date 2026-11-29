@@ -34,6 +34,18 @@ python3 -m pcs backtest --csv data/qqq_vxn_daily.csv --account 10000 --trades
 python3 -m unittest discover -s tests -t .
 ```
 
+### Combos: iron condor and iron butterfly (5-year backtest)
+```bash
+python3 -m pcs combo --structure put_spread       # puts only
+python3 -m pcs combo --structure iron_condor      # + call credit spread
+python3 -m pcs combo --structure iron_butterfly   # short straddle with wings
+python3 -m pcs --stop-loss 2 combo --structure iron_condor --call-delta 0.05 --trades
+```
+Default exit: close the whole position once 75% of the credit is kept (`--tp 0.75`);
+otherwise apply the expiration-day buyback to whichever side is in the money.
+Data: `data/qqq_vxn_daily_5y.csv`, Nov 2021 – Nov 2026. Calls are priced with a
+milder skew than puts (`call_skew`, an assumption, not calibrated).
+
 ### Backtest caveats
 Option prices in the backtest are **modelled** (Black-Scholes with VXN plus a linear
 put skew, minus 5¢ slippage per fill), not historical quotes. Exits use daily closes,

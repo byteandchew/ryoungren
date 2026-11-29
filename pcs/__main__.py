@@ -51,7 +51,33 @@ def main(argv=None):
     bt.add_argument("--skew", type=float, default=1.0)
     bt.add_argument("--trades", action="store_true", help="print every week")
 
+    cb = sub.add_parser("combo", help="5-year backtest: put spread / iron condor / iron butterfly")
+    cb.add_argument("--csv", default="data/qqq_vxn_daily_5y.csv")
+    cb.add_argument("--account", type=float, default=10000)
+    cb.add_argument("--structure", default="iron_condor",
+                    choices=["put_spread", "iron_condor", "iron_butterfly"])
+    cb.add_argument("--call-delta", type=float, default=None)
+    cb.add_argument("--tp", type=float, default=0.75, help="take profit share of credit; 0 = off")
+    cb.add_argument("--trades", action="store_true")
+
     a = p.parse_args(argv)
+    if a.cmd == "combo":
+        import csv, datetime as dt
+        from .combo import ComboRules, backtest as cbt, summarize
+        rows = [{"date": dt.date.fromisoformat(r["date"]), "close": float(r["qqq_close"]),
+                 "vol": float(r["vxn_close"]) / 100} for r in csv.DictReader(open(a.csv))]
+        cr = ComboRules(structure=a.structure, target_delta=a.delta, call_target_delta=a.call_delta,
+                        width=a.width, risk_pct=a.risk_pct, take_profit_pct=a.tp or None,
+                        stop_loss_mult=a.stop_loss, max_rv_over_iv=a.max_rv_iv, commission=a.commission)
+        trades, meta = cbt(rows, a.account, cr)
+        if a.trades:
+            for t in trades:
+                print(f"{t['entry']} {t['spot_in']:7.2f}->{t['spot_out']:7.2f} {t.get('legs', ''):34} "
+                      f"x{t.get('contracts', 0):<3} {t['action']:11} {t['pnl']:+9.2f}  {t['equity']:10.2f}")
+        for k, v in summarize(trades, meta).items():
+            print(f"{k:14} {v:.2%}" if k in ("win_rate", "return_pct", "cagr", "max_drawdown")
+                  else f"{k:14} {v if not isinstance(v, float) else round(v, 2)}")
+        return
     rules = _rules(a)
 
     if a.cmd == "plan":

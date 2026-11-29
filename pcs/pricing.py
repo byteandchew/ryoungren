@@ -34,3 +34,25 @@ def skewed_vol(atm_vol, spot, strike, skew_per_pct=1.0):
     sits below spot. Calibrated from the 27 Nov 2026 QQQ Dec-11 chain (about 1.0)."""
     pct_otm = max((spot - strike) / spot * 100.0, 0.0)
     return atm_vol + skew_per_pct * pct_otm / 100.0
+
+
+def call_price(spot, strike, t, vol, rate=0.04):
+    """Call value via put-call parity."""
+    return put_price(spot, strike, t, vol, rate) + spot - strike * math.exp(-rate * max(t, 0.0))
+
+
+def call_delta(spot, strike, t, vol, rate=0.04):
+    if t <= 0 or vol <= 0:
+        return 1.0 if spot > strike else 0.0
+    d1, _ = _d1_d2(spot, strike, t, vol, rate)
+    return _N(d1)
+
+
+def smile_vol(atm_vol, spot, strike, put_skew=1.0, call_skew=0.5, floor=0.6):
+    """Put wing: +put_skew vol pts per 1% below spot. Call wing: -call_skew vol pts
+    per 1% above spot (index calls trade at lower IV than ATM), floored at
+    `floor` x ATM vol."""
+    pct = (strike - spot) / spot * 100.0
+    if pct <= 0:
+        return atm_vol - put_skew * pct / 100.0
+    return max(atm_vol - call_skew * pct / 100.0, atm_vol * floor)
